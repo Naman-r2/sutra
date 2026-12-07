@@ -1,0 +1,31 @@
+# Keys and secrets: never commit these
+.env
+*.env
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Everything Sutra makes while running: the library, pictures, voices, uploads, logs
+backend/data/
+
+# Your own music tracks (only the note that explains the folder is kept)
+backend/music/*
+!backend/music/README.txt
+
+# Markers written by start.bat after the optional installs
+backend/.pymupdf_tried
+backend/.voice_tried
+
+# Local only
+_backup_*/
+CLAUDE.md
+claude.md
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

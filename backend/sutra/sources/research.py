@@ -16,9 +16,9 @@ import urllib.parse
 import urllib.request
 
 from . import wiki
-from .agents import clip, norm
-from .config import MOODS, log
-from .llm import LLMError
+from ..agents import clip, norm
+from ..config import MOODS, log
+from ..llm import LLMError
 
 UA = {"User-Agent": "Sutra/1.0 (personal reading app)"}
 

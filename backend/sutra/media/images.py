@@ -16,8 +16,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import db
-from .config import (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_MODEL, FAKE_IMAGES, IMAGE_INTERVAL,
+from .. import db
+from ..config import (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_MODEL, FAKE_IMAGES, IMAGE_INTERVAL,
                      IMAGE_MODEL, IMAGE_STEPS, MEDIA, NVIDIA_API_KEY, NVIDIA_MODEL, PEXELS_API_KEY, POLLINATIONS_TOKEN, log)
 
 _started = False

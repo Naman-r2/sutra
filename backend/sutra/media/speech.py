@@ -13,7 +13,7 @@ import asyncio
 import hashlib
 import re
 
-from .config import DATA, log
+from ..config import DATA, log
 
 VOICE = DATA / "voice"
 VOICE.mkdir(parents=True, exist_ok=True)

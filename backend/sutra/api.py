@@ -6,7 +6,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import builder, chat, db, images, ingest, sample, speech
+from . import db
+from .books import ingest, sample
+from .media import images, speech
+from .pipeline import builder, chat
 from .agents import curate, gender_of, narrator_from, portrait_prompt
 from .config import (AIRS, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, FRONTEND, GLOWS, GROQ_API_KEY, GROQ_MODEL, MEDIA,
                      MOODS, MUSIC, NVIDIA_API_KEY, SOUNDS, SPOTIFY_CLIENT_ID, TIMES, UPLOADS)
@@ -259,7 +262,7 @@ async def character_edit(request: Request):
         return {"ok": True}
     if body.get("picture") == "wiki":
         # Use the fan wiki's own picture of this person instead of a painted portrait.
-        from . import wiki
+        from .sources import wiki
         url = await run_in_threadpool(wiki.picture, (book.get("brief") or {}).get("wiki", ""), who["name"])
         if not url:
             raise HTTPException(404, f"The fan wiki has no picture of {who['name']}.")

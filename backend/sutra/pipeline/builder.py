@@ -5,11 +5,13 @@ import threading
 import time
 import traceback
 
-from . import db, evidence, images, research, wiki
-from .config import log
-from .agents import seed_for
+from .. import db
+from ..agents import seed_for
+from ..config import log
+from ..media import images
+from ..sources import evidence, research, wiki
 from .graph import ABOUT, ORDER, run_chapter
-from .llm import get_llm
+from ..llm import get_llm
 
 _book_locks = {}
 _guard = threading.Lock()
@@ -153,7 +155,7 @@ def backfill_photos():
 
 def teller_id(lore, name):
     """The cast id of the person telling a first-person chapter, or None."""
-    from .agents import find
+    from ..agents import find
     who = find(lore["characters"], name) if name else None
     return who["id"] if who else None
 
@@ -171,7 +173,7 @@ def chapter_hint(book, title):
 def rescript(book_id, idx):
     """Works out again who says each line of a chapter that is already staged.
     Only the Script agent and its checker run, so pictures, scenes and music stay as they are."""
-    from .agents import make_agents
+    from ..agents import make_agents
     book, chapter = db.get_book(book_id), db.get_chapter(book_id, idx)
     if not book or not chapter or chapter["status"] != "ready" or not chapter["build"]:
         return None
@@ -179,7 +181,7 @@ def rescript(book_id, idx):
         build, lore = chapter["build"], book["lore"]
         llm = get_llm()
         agents = make_agents(llm, lambda agent, why: log(f"[rescript] chapter {idx + 1}: {agent} fell back to rules: {why[:200]}"))
-        from .agents import narrator_from
+        from ..agents import narrator_from
         hint = chapter_hint(book, chapter["title"])
         known = next((c["name"] for c in lore["characters"] if c["id"] == build.get("narrator")), "")
         state = {"book": {k: book[k] for k in ("title", "genre", "style", "theme", "brief")}, "chapter_idx": idx, "title": chapter["title"],
@@ -318,7 +320,7 @@ def study_kinds(book_id, text=""):
     show such people then say what they look like. Returns the names it learned.
     `text` is a chapter about to be staged: peoples it names are looked up before its pictures are written."""
     from collections import Counter
-    from .agents import clip, find, norm
+    from ..agents import clip, find, norm
     book = db.get_book(book_id)
     brief, lore = book.get("brief") or {}, book["lore"]
     if not brief.get("wiki"):
@@ -403,7 +405,7 @@ def web_portraits(book_id):
 def repaint_shots(book_id, changed=(), limit=60):
     """Writes the picture prompts of staged chapters again from what is known now, and paints again
     the ones that show a kind of people whose look was learned, or a character whose look changed."""
-    from .agents import make_agents
+    from ..agents import make_agents
     book = db.get_book(book_id)
     lore = book["lore"]
     art = make_agents(get_llm())["art"]
@@ -445,7 +447,7 @@ def restudy(book_id):
 def recast(book_id, only=None):
     """Checks every character sheet against the book's own words, rewrites the
     ones that do not match, and paints those portraits again."""
-    from .agents import clip, find, portrait_prompt
+    from ..agents import clip, find, portrait_prompt
     book = db.get_book(book_id)
     if not book or not book["lore"]["characters"]:
         return 0
@@ -471,7 +473,7 @@ def recast(book_id, only=None):
         db.run("UPDATE books SET brief=? WHERE id=?", (json.dumps(brief, ensure_ascii=False), book_id))
         book["brief"] = brief
     changed = 0
-    from .agents import kinds_line
+    from ..agents import kinds_line
     people = [c for c in lore["characters"] if only is None or c["id"] in only]
     for a in range(0, len(people), 8):
         batch = people[a: a + 8]

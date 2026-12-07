@@ -7,7 +7,7 @@ portrait comes from the author's words and not from a guess.
 """
 import re
 
-from .agents import TITLES, clip, norm
+from ..agents import TITLES, clip, norm
 
 CUES = re.compile(
     r"\b(hair\w*|eyes?|eyed|eyebrows?|beard\w*|moustache|mustache|stubble|face[ds]?|cheek\w*|jaw\w*|nose|lips?|skin\w*|complexion|"

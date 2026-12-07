@@ -28,7 +28,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from .agents import make_agents
+from ..agents import make_agents
 
 ORDER = ["scene_splitter", "casting", "world", "lore_keeper", "director", "illustrator", "storyboard", "script", "continuity", "art", "music"]
 

@@ -9,17 +9,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-for lib in ("fastapi", "langgraph.graph"):
-    try:
-        __import__(lib)
-    except ImportError:
-        sys.path.insert(0, str(HERE / "shims"))
 os.environ.setdefault("SUTRA_DATA", tempfile.mkdtemp(prefix="sutra-dev-"))
 os.environ["SUTRA_FAKE_IMAGES"] = "1"
 
 import uvicorn  # noqa: E402
 from test_pipeline import FakeLLM  # noqa: E402
-from sutra import api, builder, research  # noqa: E402
+from sutra import api  # noqa: E402
+from sutra.pipeline import builder  # noqa: E402
+from sutra.sources import research  # noqa: E402
 
 research.wikipedia = lambda t, a: ("The Lantern of Vaelmoor (novel)", "A fantasy novel set in a drowned marsh city.")
 research.open_library = lambda t, a: (None, None)

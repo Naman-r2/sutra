@@ -12,8 +12,8 @@ import re
 import urllib.parse
 import urllib.request
 
-from .agents import clip, norm
-from .config import log
+from ..agents import clip, norm
+from ..config import log
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Sutra/1.0 reading app"}
 _pages = {}      # (wiki, name) -> text, so each page is fetched once

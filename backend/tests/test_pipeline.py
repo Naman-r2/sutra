@@ -1,7 +1,6 @@
 """Checks the whole pipeline without spending tokens.
 Run from the backend folder:   python tests/test_pipeline.py
-A scripted fake model stands in for Groq. If LangGraph or FastAPI are not
-installed, small stand-ins from tests/shims are used instead."""
+A scripted fake model stands in for Groq, and nothing touches the network."""
 import os
 import sys
 import tempfile
@@ -9,16 +8,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-try:
-    import langgraph.graph  # noqa
-except ImportError:
-    sys.path.insert(0, str(HERE / "shims"))
 os.environ.setdefault("SUTRA_DATA", tempfile.mkdtemp(prefix="sutra-test-"))
 os.environ["SUTRA_FAKE_IMAGES"] = "1"
 
-from sutra import ingest, sample  # noqa: E402
 from sutra.agents import curate  # noqa: E402
-from sutra.graph import run_chapter  # noqa: E402
+from sutra.books import ingest, sample  # noqa: E402
+from sutra.pipeline.graph import run_chapter  # noqa: E402
 from sutra.llm import LLMError, OfflineLLM  # noqa: E402
 
 
@@ -151,7 +146,7 @@ def main():
     meta = curate(llm, title, chapters)
     check(meta["theme"] == "arcane" and meta["style"], "theme and art style set")
 
-    from sutra import research
+    from sutra.sources import research
     research.wikipedia = lambda t, a: ("", "")
     research.open_library = lambda t, a: (None, None)
     meta["brief"] = research.research(llm, meta, " ".join(chapters[0]["paragraphs"]))
@@ -179,7 +174,7 @@ def main():
     check("rain-dark travelling cloak" in painted[0]["prompt"], "picture prompts reuse the character's fixed description")
     check("late-medieval fantasy age" in painted[0]["prompt"], "picture prompts carry the era from the research")
     check("From the full text, moment 0" in painted[0]["prompt"] and "muddy hill road" in painted[0]["prompt"], "storyboard rewrote each picture from the full passage, with the place's own description")
-    from sutra import evidence
+    from sutra.sources import evidence
     whole = [c["paragraphs"] for c in chapters]
     ser = evidence.looks(whole, "Sereth Vane")
     check(any("slate" in t for t in ser), f"the book's own words about a character are found, even from a later chapter: {ser[:1]}")
@@ -275,7 +270,8 @@ if __name__ == "__main__":
 
 def test_chat():
     """Run separately: needs the database, so it uses a temporary one."""
-    from sutra import chat, db
+    from sutra import db
+    from sutra.pipeline import chat
     print("10. Talking to a character")
     title, chapters = sample.TITLE, ingest.chapters_from_paragraphs(ingest.lines_to_paragraphs(sample.TEXT.splitlines()))
     llm = FakeLLM()

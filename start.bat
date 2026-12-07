@@ -26,5 +26,5 @@ pause
 exit /b
 :fail
 echo.
-echo Something went wrong during setup. Copy the lines above and send them to Claude.
+echo Something went wrong during setup. The lines above say what failed.
 pause
